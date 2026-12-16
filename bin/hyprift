@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+[ ! -f /tmp/hyprift-busy ] && pkill -f "qs -c hyprift" 2>/dev/null && exit 0
+CUR=$(cat /tmp/hyprift-cur 2>/dev/null || echo caelestia)
+s=("caelestia")
+for d in "$HOME/.config/quickshell"/*; do n=$(basename "$d"); [ -d "$d" ] && [[ "$n" != "hyprift" && "$n" != "caelestia" ]] && s+=("$n"); done
+command -v dms >/dev/null && s+=("dms")
+rm -f /tmp/hyprift-out /tmp/hyprift-busy
+HYPRIFT_SHELLS=$(IFS=,; echo "${s[*]}") HYPRIFT_CUR="$CUR" qs -c hyprift >/dev/null 2>&1 &
+PID=$!; sleep 0.2
+while kill -0 "$PID" 2>/dev/null; do
+  if [ -f /tmp/hyprift-out ]; then
+    touch /tmp/hyprift-busy; trap "rm -f /tmp/hyprift-busy" EXIT
+    T=$(cat /tmp/hyprift-out); rm -f /tmp/hyprift-out; echo "$T" > /tmp/hyprift-cur
+    caelestia shell -k >/dev/null 2>&1 || true; dms kill >/dev/null 2>&1 || true
+    for p in $(pgrep -x qs \vert{}\vert{} true); do [ "$p" != "$PID" ] && kill "$p" 2>/dev/null || true; done
+    sleep 0.15
+    if [ "$T" = "dms" ]; then nohup dms run >/dev/null 2>&1 &
+    elif [ "$T" = "caelestia" ] && command -v caelestia >/dev/null; then nohup caelestia shell -d >/dev/null 2>&1 &
+    else nohup qs -c "$T" >/dev/null 2>&1 & fi
+    sleep 1.15; kill "$PID" 2>/dev/null || true; exit 0
+  fi; sleep 0.03
+done
