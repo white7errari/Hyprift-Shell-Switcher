@@ -37,7 +37,7 @@ curl -fsSL https://raw.githubusercontent.com/b1ond3d/Hyprift-Shell-Switcher/main
 - `Up` / `Down`, `J` / `K`, or Mouse Wheel: Select shell
 - `1`–`9`: Quick-select shell by index
 - `Enter` or Click: Switch shell
-- `Esc`: Close switcher
+- `Esc`: Close window 
 
 ## Managing Shells
 - **Automatic:** Drop any Quickshell config into `~/.config/quickshell/<name>/shell.qml` and Hyprift detects it automatically.
